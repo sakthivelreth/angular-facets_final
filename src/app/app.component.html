@@ -1,0 +1,55 @@
+<div class="facet-container">
+  <div class="search-box" #searchBoxEl>
+    <input
+      #searchInputEl
+      type="text"
+      [placeholder]="
+        selectedColumn() ? selectedColumn() + ':' : 'Search or select column...'
+      "
+      [value]="searchInput()"
+      (focus)="onFocusSearch()"
+      (input)="onSearchInput($any($event.target).value)"
+      class="facet-input"
+    />
+
+    <!-- Column dropdown -->
+    <ul class="dropdown" *ngIf="showColumnDropdown()">
+      <li *ngFor="let col of filteredColumns()" (click)="selectColumn(col)">
+        <span [innerHTML]="highlightMatch(col)"></span>
+      </li>
+    </ul>
+
+    <!-- Value dropdown -->
+    <ul
+      class="dropdown"
+      *ngIf="showValueDropdown()"
+      [ngStyle]="{ 'margin-left.px': valueDropdownOffset() }"
+    >
+      <li *ngFor="let v of possibleValues()" (click)="selectValue(v)">
+        <span [innerHTML]="highlightMatch(v)"></span>
+      </li>
+    </ul>
+
+    <!-- Chips -->
+    <div class="chips">
+      <span class="chip" *ngFor="let col of activeFilters() | keyvalue">
+        {{ col.key }}: {{ col.value }}
+        <button (click)="removeChip(col.key)">×</button>
+      </span>
+    </div>
+
+    <!-- Table -->
+    <table>
+      <thead>
+        <tr>
+          <th *ngFor="let col of columns">{{ col }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of filteredData()">
+          <td *ngFor="let col of columns">{{ row[col] }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
